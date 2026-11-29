@@ -2,9 +2,10 @@
 clear; clc; close all;
 
 %% 1. Dados do Boeing 787
-area_asa = 325;        % m^2
-massa_min = 126000;    % kg
-massa_max = 253000;    % kg
+ac = Boeing747();
+area_asa  = ac.S;
+massa_min = ac.massMin;
+massa_max = ac.massMax;
 gravidade = 9.8;       % m/s^2
 
 %% 2. Condicoes de cruzeiro
@@ -14,22 +15,14 @@ V = 266.111;           % m/s
 % Pressao dinamica
 q = 0.5 * rho * V^2;
 
-%% 3. Coeficientes aerodinamicos
-% https://github.com/junzis/openap/blob/master/openap/data/dragpolar/b789.yml
-% aircraftinvestigation.info/airplanes/Boeing_787-9.html
-CL0 = 0.16;
-CLalpha = 5.12;        % 1/rad
+%% 3. Coeficientes aerodinamicos - Boeing 747, flaps recolhidos
 
-% Arrasto (OpenAP)
-% github.com/junzis/openap
-CD0 = 0.022;
-k = 0.042;
-
-% Assumindo alpha = theta
-CL = @(theta) CL0 + CLalpha * theta;
-CD = @(theta) CD0 + k * CL(theta).^2;
+CL = ac.CL;
+CD = ac.CD;
 
 %% 4. Forcas aerodinamicas
+% Assumindo alpha = theta 
+
 L = @(theta) q * area_asa * CL(theta);
 D = @(theta) q * area_asa * CD(theta);
 
@@ -72,7 +65,6 @@ for i = 1:length(massa)
 
 end
 
-theta(1)
 %% 7. Conversao de unidades
 
 massa_ton = massa / 1000;

@@ -1,7 +1,8 @@
 clear; clc; close all;
 
 %% 1. Dados do Boeing 787
-area_asa = 325;        % m^2
+ac = Boeing747();
+area_asa = ac.S;        % m^2
 m = 180000;            % kg
 gravidade = 9.80665;       % m/s^2
 T0 = 288.15;           % K
@@ -13,15 +14,13 @@ Rho0 = 1.225;           %
 h = 11000;               % m
 phi0 = 0; 
 
-% cálculo da densidade do ar
+% Cálculo da densidade do ar
 
-massa_min = 126000;    % kg
-massa_max = 253000;    % kg
 
 Rho = @(h) Rho0 * ( 1 - Taxa_L * h / T0 ) ^ (gravidade / (R * Taxa_L) - 1);
 
 
-%% 2. Condicoes de 
+%% 2. Condicoes BASE
 
 V_vento = [0; 
            0];           % m/s
@@ -40,23 +39,12 @@ phi  = pi - atan2(V_aparente(2),V_aparente(1));
 % Pressao dinamica
 q = 0.5 * Rho(h) * V_norm^2;
 
-%% 3. Coeficientes aerodinamicos
-% https://github.com/junzis/openap/blob/master/openap/data/dragpolar/b789.yml
-% aircraftinvestigation.info/airplanes/Boeing_787-9.html
-CL0 = 0.16;
-CLalpha = 5.12;        % 1/rad
+%% 3. Coeficientes aerodinamicos - Boeing 747, flaps recolhidos
 
-% Arrasto (OpenAP)
-% github.com/junzis/openap
-CD0 = 0.022;
-k = 0.042;
+alpha = @(theta, phi) theta + phi;
 
-% alpha 
-alpha = @(theta, phi) theta + phi; 
-
-% Assumindo alpha = theta
-CL = @(theta, phi) CL0 + CLalpha * alpha(theta,phi);
-CD = @(theta, phi) CD0 + k * CL(theta,phi).^2;
+CL = @(theta, phi) ac.CL(alpha(theta, phi));
+CD = @(theta, phi) ac.CD(alpha(theta, phi));
 
 %% 4. Forcas aerodinamicas
 L = @(theta, phi) q * area_asa * CL(theta,phi);
