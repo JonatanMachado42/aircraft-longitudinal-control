@@ -80,10 +80,13 @@ phi_din = @(Vx, Vz, w) atan2(w(2) - Vz, Vx - w(1));
 q_din   = @(Vx, Vz, w) 0.5 * Rho(h) * norm(V_aparente_din(Vx, Vz, w))^2;
 L_din   = @(theta, Vx, Vz, w) q_din(Vx, Vz, w) * area_asa * CL(theta, phi_din(Vx, Vz, w));
 D_din   = @(theta, Vx, Vz, w) q_din(Vx, Vz, w) * area_asa * CD(theta, phi_din(Vx, Vz, w));
+
 % Forca horizontal (Vx)
 Fx = @(T, theta, Vx, Vz, w) T*cos(theta) + L_din(theta, Vx, Vz, w) * sin(phi_din(Vx, Vz, w)) - D_din(theta, Vx, Vz, w) * cos(phi_din(Vx, Vz, w));
+
 % Forca vertical (Vz)
 Fz = @(T, theta, Vx, Vz, w) T*sin(theta) + L_din(theta, Vx, Vz, w) * cos(phi_din(Vx, Vz, w)) + D_din(theta, Vx, Vz, w) * sin(phi_din(Vx, Vz, w)) - m*gravidade;
+
 % estados: x = [Vx; Vz]   entradas: u = [T; theta]   perturbacao: w = [Vw_x; Vw_z]
 dinamica_w = @(x, u, w) [
     Fx(u(1), u(2), x(1), x(2), w) / m;
@@ -117,24 +120,55 @@ N = length(tMF);
 uMF = zeros(N,2);
 wMF = zeros(N,2);
 for i = 1:N
-    [~, u_i, w_i] = dinamicaMF(tMF(i), xMF(i,:)', u_eq, dinamica_w);
+    [~, u_i, w_i, ulim] = dinamicaMF(tMF(i), xMF(i,:)', u_eq, dinamica_w);
     uMF(i,:) = u_i';
     wMF(i,:) = w_i';
 end
 
 figure;
+
 % linha 1: saidas
-subplot(3,2,1); plot(tMF, xMF(:,1), 'b', 'LineWidth', 1.5); grid on
+subplot(3,2,1);
+plot(tMF, xMF(:,1), 'b', 'LineWidth', 1.5); 
+hold on 
+grid on
 ylabel('V_x [m/s]'); title('Malha V_x  (T \rightarrow V_x)')
-subplot(3,2,2); plot(tMF, xMF(:,2), 'b', 'LineWidth', 1.5); grid on
+
+subplot(3,2,2); 
+plot(tMF, xMF(:,2), 'b', 'LineWidth', 1.5); 
+grid on
 ylabel('V_z [m/s]'); title('Malha V_z  (\theta \rightarrow V_z)')
+
+
 % linha 2: perturbacao
-subplot(3,2,3); plot(tMF, wMF(:,1), 'm', 'LineWidth', 1.5); grid on
+subplot(3,2,3); 
+plot(tMF, wMF(:,1), 'm', 'LineWidth', 1.5);
+grid on
 ylabel('Vento x [m/s]')
-subplot(3,2,4); plot(tMF, wMF(:,2), 'm', 'LineWidth', 1.5); grid on
+
+subplot(3,2,4); 
+plot(tMF, wMF(:,2), 'm', 'LineWidth', 1.5);
+grid on
 ylabel('Vento z [m/s]')
+
 % linha 3: acao de controle
-subplot(3,2,5); plot(tMF, uMF(:,1)/1e3, 'b', 'LineWidth', 1.5); grid on
-ylabel('T [kN]'); xlabel('t [s]')
-subplot(3,2,6); plot(tMF, rad2deg(uMF(:,2)), 'b', 'LineWidth', 1.5); grid on
-ylabel('\theta [graus]'); xlabel('t [s]')
+subplot(3,2,5);
+plot(tMF, uMF(:,1)/1e3, 'b', 'LineWidth', 1.5);
+hold on 
+yline(ulim(1,2)/1e3, 'r--', 'T_{max}', 'LineWidth', 1.2);
+yline(ulim(1,1)/1e3, 'r--', 'T_{min}', 'LineWidth', 1.2);
+grid on
+ylabel('T [kN]'); 
+xlabel('t [s]')
+ylim([ulim(1,1) ulim(1,2)]/1e3 + [-0.05 0.05]*diff(ulim(1,:))/1e3)
+
+
+subplot(3,2,6);
+plot(tMF, rad2deg(uMF(:,2)), 'b', 'LineWidth', 1.5);
+hold on
+yline(rad2deg(ulim(2,2)), 'r--', '\theta_{max}', 'LineWidth', 1.2);
+yline(rad2deg(ulim(2,1)), 'r--', '\theta_{min}', 'LineWidth', 1.2);
+grid on
+ylabel('\theta [graus]'); 
+xlabel('t [s]')
+ylim(rad2deg(ulim(2,:)) + [-1 1])

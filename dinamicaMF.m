@@ -1,17 +1,20 @@
-function [dxdt, u, w] = dinamicaMF(t, x, u_eq, dinamica_w)
+function [dxdt, u, w, ulim] = dinamicaMF(t, x, u_eq, dinamica_w)
 
 % PARAMETROS
 Vx_ref = 250;  Vz_ref = 0;        % referencia = equilibrio
 KPx = 1e4;   KIx = 5e2;           % PI: T -> Vx
 KPz = 2e-3;  KIz = 5e-4;          % PI: theta -> Vz
+Tmin  = 0; 
 Tmax  = 232e3;                     
 thmin = deg2rad(-10);
 thmax = deg2rad(15);
+ulim  = [Tmin  Tmax;      % linha 1: limites de T
+        thmin thmax];    % linha 2: limites de theta
 
 %  PERTURBACAO: rajada de vento em t = 50 s 
 w = [0; 0];
 if t >= 50
-    w = [10; 0];     % 10 m/s de vento de frente
+    w = [-10; -5];     % 10 m/s de vento de frente
 end
 
 %  CONTROLADOR  
