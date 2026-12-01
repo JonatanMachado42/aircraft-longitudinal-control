@@ -68,10 +68,10 @@ sistema = @(x, m) [
     ];
 
 x0 = [100000; 0.05];
-solucao = fsolve(@(x) sistema(x, m), x0)
+solucao = fsolve(@(x) sistema(x, m), x0);
 
-T = solucao(1)
-theta = solucao(2)
+T = solucao(1);
+theta = solucao(2);
 
 %% 6. Equacoes da dinamica
 % m * dVx/dt = T*cos(theta) + L*sin(phi) - D*cos(phi)
