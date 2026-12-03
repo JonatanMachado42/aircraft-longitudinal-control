@@ -64,18 +64,32 @@ T_kN = T / 1000;
 theta_graus = theta * 180/pi;
 
 %% 8. Graficos
-figure;
+% Cores
+azul    = [0 0.4470 0.7410];
+laranja = [0.8500 0.3250 0.0980];
 
-subplot(2,1,1)
-plot(massa_ton, T_kN, 'b', 'LineWidth', 2)
+fig = figure('Color', 'w');
+try, theme(fig, 'light'); end   % R2025a+: impede o tema escuro de sobrescrever
+
+% --- Empuxo ---
+ax1 = subplot(2,1,1);
+plot(massa_ton, T_kN, 'Color', azul, 'LineWidth', 2)
 grid on
 xlabel('Massa [toneladas]')
 ylabel('Empuxo T [kN]')
 title('Empuxo necessario para cruzeiro')
 
-subplot(2,1,2)
-plot(massa_ton, theta_graus, 'r', 'LineWidth', 2)
+% --- Theta ---
+ax2 = subplot(2,1,2);
+plot(massa_ton, theta_graus, 'Color', laranja, 'LineWidth', 2)
 grid on
 xlabel('Massa [toneladas]')
 ylabel('Theta [graus]')
 title('Angulo necessario para cruzeiro')
+
+% Fundo branco e texto preto nos dois eixos
+for ax = [ax1 ax2]
+    set(ax, 'Color', 'w', 'XColor', 'k', 'YColor', 'k', ...
+            'GridColor', [0.15 0.15 0.15], 'GridAlpha', 0.15)
+    ax.Title.Color = 'k';
+end
